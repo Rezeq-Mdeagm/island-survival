@@ -421,7 +421,7 @@ function stepCombat(dt){muzzle.intensity*=Math.exp(-dt*16);if(muzzle.intensity<.
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.life-=dt;r.vel.y-=3.5*dt;
   r.mesh.position.addScaledVector(r.vel,dt);
   r.mesh.quaternion.setFromUnitVectors(V3(0,1,0),r.vel.clone().normalize());
-  burst(r.mesh.position.x,r.mesh.position.y,r.mesh.position.z,2,.5,.5,'smoke');burst(r.mesh.position.x,r.mesh.position.y,r.mesh.position.z,2,.4,.4,'fire');
+  if(r.life<3.85){burst(r.mesh.position.x,r.mesh.position.y,r.mesh.position.z,2,.5,.5,'smoke');burst(r.mesh.position.x,r.mesh.position.y,r.mesh.position.z,2,.4,.4,'fire');}
   const pos=r.mesh.position;let hit=pos.y<groundH(pos.x,pos.z)||r.life<=0;
   if(!hit)for(const piece of pieces)if(Math.hypot(piece.x-pos.x,piece.z-pos.z)<1.5&&pos.y<piece.y+3.1){hit=true;break;}
   if(!hit)for(const c of creatures)if(c.alive&&Math.hypot(c.x-pos.x,c.z-pos.z)<.9){hit=true;break;}
