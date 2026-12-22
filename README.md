@@ -1,10 +1,32 @@
-# Island Survival — Web Prototype (v2)
+# Island Survival — Web Prototype (v3)
 
 Single-player, touch-first web prototype of the Rust-inspired mobile survival game
 (see [`docs/game-design.md`](docs/game-design.md)). Built to feel the loop
 before the Unity version. Everything is procedural; Three.js (MIT, vendored as
 `three.module.js` / `three.core.js`) is bundled locally so it loads fast with
 no external assets.
+
+## What v3 looks like
+Everything you see is still generated in code, with no downloaded assets:
+- **World:** a new, larger island with a smoking volcano and lava crater, waterfall lagoon and river,
+  lighthouse with a sweeping beam, shipwreck beside the spawn, moon stones whose runes wake at night,
+  and Site 7, the radiation monument, rebuilt around an exposed reactor core. Dirt trails link them.
+- **Atmosphere:** full sky with clouds, stars and moon, sun-tinted haze, sunset grading, bloom, light shafts,
+  water with depth colour, caustics and shore foam, wind-blown grass that bends around you.
+- **Models:** first-person arms, detailed tools and guns, tiered building pieces, animated boars and raiders,
+  falling trees, particles, and item icons photographed from the real 3D models.
+- **Quality tiers:** phones start on Medium, desktops on High. The game lowers resolution, then detail, if it runs slowly.
+
+| File | Contents |
+|---|---|
+| `game.js` | Gameplay, HUD, saving |
+| `src/engine.js` | Renderer, sky, day/night light, post effects, quality tiers |
+| `src/terrain.js` | Island shape, ground, water, grass, minimap |
+| `src/flora.js` | Trees, ore, bushes, rocks |
+| `src/landmarks.js` | Monument, wreck, lighthouse, moon stones, colliders |
+| `src/models.js` | Items, arms, building pieces, creatures |
+| `src/fx.js` | Particles, fire, smoke, wildlife, sound |
+| `src/kit.js`, `src/core.js` | Textures, materials, modelling helpers, noise, shared shader uniforms |
 
 ## Run locally
 ```bash
@@ -38,7 +60,7 @@ gun-armed monument raiders, periodic raider attacks on your base → raid with
 satchel/C4/rockets → hunger/thirst/temperature/radiation, armor sets,
 campfire cooking, sleeping-bag respawn, death drops your loot.
 Progress **auto-saves** (localStorage): Continue / Wipe on the start screen.
-Settings in Bag: sensitivity, quality, aim assist, auto-fire, button size.
+Settings in Bag: sensitivity, graphics, sound, aim assist, auto-fire, button size.
 Minimap + compass markers for monument/base. Day/night cycle ~6 minutes.
 
 ## Limitations
