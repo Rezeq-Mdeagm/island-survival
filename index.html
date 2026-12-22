@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Island Survival — Prototype</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏝️</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#87b5d6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#loading,#start,#death{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#2e5f7a,#17384a);z-index:60;text-align:center;padding:24px}
+#start{background:linear-gradient(180deg,rgba(20,50,70,.25),rgba(10,25,35,.72));justify-content:flex-end;padding-bottom:9vh}
+#start h1,#death h1{font-size:clamp(30px,8vw,54px);margin:0;letter-spacing:2px;text-shadow:0 3px 14px #0009}
+#start p{max-width:520px;margin:0;line-height:1.45;text-shadow:0 2px 8px #000}
+.bigbtn{background:#e07b2a;color:#fff;border:0;border-radius:14px;padding:16px 42px;font-size:20px;font-weight:800;box-shadow:0 6px 20px #0007;cursor:pointer}
+.bigbtn:active{transform:scale(.97)}
+.spinner{width:44px;height:44px;border:5px solid #ffffff44;border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#err{display:none;max-width:520px;background:#7a1f1fcc;border-radius:12px;padding:14px;line-height:1.4}
+.hud{position:fixed;z-index:20}
+#vitals{left:12px;bottom:12px;width:min(210px,42vw);display:flex;flex-direction:column;gap:5px}
+.vbar{background:#0008;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700}
+.vbar .track{height:9px;background:#ffffff2e;border-radius:5px;overflow:hidden;margin-top:2px}
+.vbar .fill{height:100%;border-radius:5px;transition:width .25s}
+#hotbar{left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:6px}
+.slot{width:52px;height:52px;background:#10222bcc;border:2px solid #ffffff55;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:21px;position:relative;cursor:pointer}
+.slot small{font-size:9px;font-weight:700;line-height:1}.slot.sel{border-color:#ffb347;background:#4a2f14dd}
+.slot .cnt{position:absolute;top:2px;right:5px;font-size:11px;font-weight:800;color:#ffd98a}
+#compass{top:10px;left:50%;transform:translateX(-50%);background:#0007;border-radius:20px;padding:5px 16px;font-weight:800;letter-spacing:1px;font-size:13px;white-space:nowrap}
+#objective{top:124px;left:12px;background:#0007;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.55;max-width:250px}
+#objective b{color:#ffb347}#objective .done{opacity:.55;text-decoration:line-through}
+#toast{top:18%;left:50%;transform:translateX(-50%);font-size:19px;font-weight:800;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;white-space:nowrap}
+#cross{left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;text-shadow:0 1px 4px #000;pointer-events:none}
+#joy{left:22px;bottom:170px;width:124px;height:124px;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff44;display:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:#ffffff55;transform:translate(-50%,-50%)}
+.btn{border:2px solid #ffffff55;background:#10222bcc;color:#fff;border-radius:50%;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
+.btn:active{background:#e07b2a}
+#btnAct{right:24px;bottom:150px;width:calc(92px*var(--btnScale,1));height:calc(92px*var(--btnScale,1));font-size:15px;background:#7a4416cc}
+#btnJump{right:130px;bottom:120px;width:62px;height:62px;font-size:13px}
+#btnFire{right:30px;bottom:262px;width:calc(70px*var(--btnScale,1));height:calc(70px*var(--btnScale,1));font-size:14px;display:none}
+#btnAim{right:116px;bottom:262px;width:62px;height:62px;font-size:13px;display:none}
+#btnReload{right:196px;bottom:262px;width:62px;height:62px;font-size:12px;display:none}
+#minimap{top:10px;left:12px;width:104px;height:104px;border-radius:50%;border:2px solid #ffffff55;background:#2e7fb8;opacity:.92}
+#panel input[type=range]{width:130px;vertical-align:middle}#panel select{padding:6px;border-radius:8px}
+@media(max-height:500px){#minimap{width:78px;height:78px;top:8px}#btnAim,#btnReload,#btnFire{bottom:238px}}
+#topBtns{top:10px;right:12px;display:flex;gap:8px}
+.tbtn{background:#10222bcc;border:2px solid #ffffff55;color:#fff;border-radius:12px;padding:10px 13px;font-weight:800;cursor:pointer;font-size:14px}
+#panel{position:fixed;inset:auto 0 0 0;max-height:72vh;overflow:auto;background:#0e1e28f2;z-index:40;border-radius:20px 20px 0 0;padding:16px;display:none}
+#panel h2{margin:2px 0 10px;font-size:20px}#panel h3{margin:16px 0 8px;color:#ffb347;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.card{background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:11px;font-size:13px;line-height:1.45}
+.card b{font-size:15px}.card button{margin-top:8px;width:100%;background:#e07b2a;color:#fff;border:0;border-radius:9px;padding:9px;font-weight:800;cursor:pointer}
+.card button:disabled{background:#555;opacity:.6}
+#invLine{font-size:15px;line-height:1.7;background:#ffffff10;border-radius:12px;padding:10px 14px}
+#buildBar{left:50%;transform:translateX(-50%);bottom:76px;display:none;gap:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:96vw;padding:4px;scrollbar-width:none}
+.bpiece{flex:0 0 auto;background:#10222bcc;border:2px solid #ffffff55;color:#fff;border-radius:11px;padding:8px 10px;font-weight:800;cursor:pointer;font-size:12px}
+.bpiece.sel{border-color:#ffb347;background:#4a2f14dd}
+#hint{top:48px;left:50%;transform:translateX(-50%);background:#0008;border-radius:16px;padding:6px 14px;font-size:13px;font-weight:700;display:none;white-space:nowrap}
+@media(pointer:coarse){#joy{display:block}}
+@media(max-height:500px){#objective{display:none}#buildBar{bottom:150px}#start{justify-content:center;padding-bottom:12px;gap:8px}#start h1{font-size:34px}#start p{font-size:13px}.bigbtn{padding:12px 30px;font-size:17px}}
+@media(max-width:640px){#objective{display:none}.slot{width:46px;height:46px}#vitals{width:150px;bottom:76px}#hotbar{bottom:12px}}
+</style></head><body>
+<div id="game"></div>
+<div id="loading"><div class="spinner"></div><div style="font-weight:800;font-size:20px">ISLAND SURVIVAL</div><div id="loadMsg">Building island…</div><div id="err"></div></div>
+<div id="start" style="display:none"><h1>🏝️ ISLAND SURVIVAL</h1>
+<p>You woke up on the beach with a <b>rock</b> and a <b>torch</b>. Gather, build a base, climb Workbench L1→L3 for guns and explosives, raid — and beware the ☢️ radiation monument and raiders.</p>
+<p style="font-size:13px;opacity:.92">📱 Left joystick to move · drag right side to look · big button to gather<br>🖱️ WASD + mouse (click) · E interact · B build · Tab inventory</p>
+<button class="bigbtn" id="continueBtn" style="display:none;background:#2e9e57">↩ CONTINUE SAVED ISLAND</button>
+<button class="bigbtn" id="playBtn">▶ PLAY</button>
+<button class="tbtn" id="wipeStartBtn" style="display:none">🗑️ Wipe save</button></div>
+<div id="death" style="display:none"><h1>💀 YOU DIED</h1><p id="deathMsg">Your loot dropped where you fell.</p><button class="bigbtn" id="respawnBtn">RESPAWN</button></div>
+
+<div class="hud" id="compass">N</div>
+<div class="hud" id="objective"></div>
+<div class="hud" id="toast"></div><div class="hud" id="cross">+</div>
+<div class="hud" id="vitals"></div><div class="hud" id="hotbar"></div>
+<div class="hud" id="joy"><div id="joyKnob"></div></div>
+<button class="hud btn" id="btnAct">🪨<br>Gather</button>
+<button class="hud btn" id="btnJump">⬆<br>Jump</button>
+<button class="hud btn" id="btnFire">🏹<br>Fire</button>
+<button class="hud btn" id="btnAim">🎯<br>Aim</button>
+<button class="hud btn" id="btnReload">🔄<br>Reload</button>
+<canvas class="hud" id="minimap" width="208" height="208"></canvas>
+<div class="hud" id="topBtns"><button class="tbtn" id="btnInv">🎒 Bag</button><button class="tbtn" id="btnBuild">🔨 Build</button></div>
+<div class="hud" id="buildBar"></div><div class="hud" id="hint"></div>
+<div id="panel"></div>
+
+<script>
+window.addEventListener('error',e=>{var el=document.getElementById('err');var l=document.getElementById('loading');
+ if(el&&l&&l.style.display!=='none'){el.style.display='block';el.textContent='⚠️ '+(e.message||'Failed to load')+' — check your connection and reload.';}});
+setTimeout(()=>{var l=document.getElementById('loading');if(l&&l.style.display!=='none'&&!window.__ready){
+ document.getElementById('loadMsg').textContent='Still loading… slow connection? Give it a few more seconds.';}},12000);
+</script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module" src="./game.js"></script>
+</body></html>
