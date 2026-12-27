@@ -1,10 +1,30 @@
 # Island Survival — Web Prototype (v3)
 
+![Waterfall lagoon with the ruined cooling tower behind it](docs/screenshots/waterfall.jpg)
+
 Single-player, touch-first web prototype of the Rust-inspired mobile survival game
 (see [`docs/game-design.md`](docs/game-design.md)). Built to feel the loop
 before the Unity version. Everything is procedural; Three.js (MIT, vendored as
 `three.module.js` / `three.core.js`) is bundled locally so it loads fast with
 no external assets.
+
+## Screenshots
+
+### Gameplay
+
+| ![Build a base and upgrade it from twig to stone](docs/screenshots/base-building.jpg) | ![Fight raiders at Site 7](docs/screenshots/raider-fight.jpg) |
+|:---:|:---:|
+| Build a base and upgrade it from twig to stone | Fight raiders at Site 7 |
+| ![Blow bases open with rockets](docs/screenshots/rocket.jpg) | ![Craft tools, weapons and gear](docs/screenshots/crafting.jpg) |
+| Blow bases open with rockets | Craft tools, weapons and gear |
+
+### The island
+
+| ![The volcano at sunset](docs/screenshots/volcano.jpg) | ![The lighthouse at night](docs/screenshots/lighthouse.jpg) |
+|:---:|:---:|
+| The volcano at sunset | The lighthouse at night |
+| ![Moon stones, awake after dark](docs/screenshots/moon-stones.jpg) | ![The exposed reactor core](docs/screenshots/reactor.jpg) |
+| Moon stones, awake after dark | The exposed reactor core |
 
 ## What v3 looks like
 Everything you see is still generated in code, with no downloaded assets:
